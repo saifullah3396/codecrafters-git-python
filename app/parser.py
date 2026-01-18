@@ -1,26 +1,18 @@
-from argparse import ArgumentParser
-from .commands import InitCommand, CatFileCommand
+from app.commands.base import CommandDoesNotExist
+from app.commands.registry import get_command
 
 
-class GitArgumentParser:
-    def __init__(self):
-        self.commands = {
-            "init": InitCommand(),
-            "cat-file": CatFileCommand(),
-        }
-    
-    def parse_and_execute(self, argv):
+class GitCommandManager:
+    @staticmethod
+    def parse_and_execute(argv):
         if len(argv) < 2:
             raise RuntimeError("No command specified")
-        
         command_name = argv[1]
-        
-        if command_name not in self.commands:
-            raise RuntimeError(f"Unknown command #{command_name}")
-        
-        command = self.commands[command_name]
-        parser = ArgumentParser()
-        command.add_arguments(parser)
-        
-        args = parser.parse_args(argv[2:])
-        command.execute(args)
+        command_args = argv[2:]
+
+        command_class = get_command(command_name)
+        if command_class is None:
+            raise CommandDoesNotExist(f"Command '{command_name}' does not exist.")
+
+        command = command_class(args=command_args)
+        command.execute()

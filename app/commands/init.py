@@ -1,14 +1,17 @@
 import logging
 from pathlib import Path
-from argparse import ArgumentParser
+
 from .base import Command
+from .registry import register
 
 
+@register
 class InitCommand(Command):
-    def add_arguments(self, parser: ArgumentParser):
-        pass  # No additional arguments needed
-    
-    def execute(self, args):
+    @classmethod
+    def command_name(cls) -> str:
+        return "init"
+
+    def execute(self):
         Path(".git").mkdir()
         Path(".git/objects").mkdir()
         Path(".git/refs").mkdir()
