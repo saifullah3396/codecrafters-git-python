@@ -1,13 +1,13 @@
-from .base import Command
-from .cat_file import CatFileCommand
-from .hash_object import HashObjectCommand
-from .init import InitCommand
-from .list_tree import ListTreeCommand
+from ._cat_file import CatFileCommand
+from ._hash_object import HashObjectCommand
+from ._init import InitCommand
+from ._list_tree import ListTreeCommand
+from ._write_tree import WriteTreeCommand
 
 __all__ = [
-    "Command",
     "InitCommand",
     "CatFileCommand",
     "HashObjectCommand",
     "ListTreeCommand",
+    "WriteTreeCommand",
 ]

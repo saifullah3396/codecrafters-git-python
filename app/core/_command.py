@@ -14,12 +14,6 @@ class Command(ABC):
     def __init__(self, args: list[str]):
         self.args = self._parse_args(args)
 
-    @classmethod
-    @abstractmethod
-    def command_name(cls) -> str:
-        """Return the command name as it appears in CLI."""
-        pass
-
     def _parse_args(self, args: list[str]) -> Namespace:
         """Parse command-line arguments."""
         parser = ArgumentParser(prog=self.command_name())
@@ -28,6 +22,12 @@ class Command(ABC):
 
     def _add_arguments(self, parser: ArgumentParser):
         """Add command-specific arguments to the parser."""
+        pass
+
+    @classmethod
+    @abstractmethod
+    def command_name(cls) -> str:
+        """Return the command name as it appears in CLI."""
         pass
 
     @abstractmethod

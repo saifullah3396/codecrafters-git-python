@@ -1,8 +1,8 @@
-from app.commands.base import CommandDoesNotExist
-from app.commands.registry import get_command
+from ._command import CommandDoesNotExist
+from ._registry import get_command
 
 
-class GitCommandManager:
+class CommandManager:
     @staticmethod
     def parse_and_execute(argv):
         if len(argv) < 2:

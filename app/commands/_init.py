@@ -1,8 +1,7 @@
 import logging
 from pathlib import Path
 
-from .base import Command
-from .registry import register
+from app.core import Command, register
 
 
 @register
