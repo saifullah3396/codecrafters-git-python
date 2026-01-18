@@ -12,7 +12,7 @@ class Command(ABC):
     """Base class for all Git commands."""
 
     def __init__(self, args: list[str]):
-        self.args = self._parse_args(args)
+        self._args = self._parse_args(args)
 
     def _parse_args(self, args: list[str]) -> Namespace:
         """Parse command-line arguments."""

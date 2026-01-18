@@ -14,5 +14,5 @@ class ListTreeCommand(Command):
         parser.add_argument("tree_sha")
 
     def execute(self):
-        tree = TreeObject.read(self.args.tree_sha)
-        tree.list(name_only=self.args.name_only)
+        tree = TreeObject.read(self._args.tree_sha)
+        tree.list(name_only=self._args.name_only)

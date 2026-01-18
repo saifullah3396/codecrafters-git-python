@@ -1,4 +1,3 @@
-import hashlib
 from pathlib import Path
 
 from ._storage import GitObjectStorage
@@ -8,9 +7,8 @@ class BlobObject:
     """Represents a Git blob object (pure data model)."""
 
     def __init__(self, data: bytes, storage: GitObjectStorage = None):
-        self.data = data
-        self._sha: str | None = None
-        self.storage = storage or GitObjectStorage()
+        self._data = data
+        self._storage = storage or GitObjectStorage()
 
     @classmethod
     def from_file(
@@ -31,29 +29,21 @@ class BlobObject:
             raise ValueError(f"Object {sha} is not a blob")
 
         blob = cls(data, storage)
-        blob._sha = sha  # Cache the SHA we already know
         return blob
 
     def serialize(self) -> bytes:
         """Serialize the blob object with header."""
-        header = f"blob {len(self.data)}".encode() + b"\x00"
-        return header + self.data
-
-    @property
-    def sha(self) -> str:
-        """Get the SHA-1 hash of this blob (cached)."""
-        if self._sha is None:
-            self._sha = hashlib.sha1(self.serialize()).hexdigest()
-        return self._sha
+        header = f"blob {len(self._data)}".encode() + b"\x00"
+        return header + self._data
 
     def write(self) -> str:
         """Write the blob to storage and return its SHA."""
-        return self.storage.write_raw(self.sha, self.serialize())
+        return self._storage.write_raw(self.serialize())
 
     def __str__(self) -> str:
         """Return the blob content as a string."""
-        return self.data.decode()
+        return self._data.decode()
 
     def __repr__(self) -> str:
         """Return a readable representation."""
-        return f"BlobObject(sha={self.sha[:8]}..., size={len(self.data)})"
+        return f"BlobObject(size={len(self._data)})"

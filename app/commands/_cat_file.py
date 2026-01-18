@@ -14,6 +14,6 @@ class CatFileCommand(Command):
         parser.add_argument("sha")
 
     def execute(self):
-        if self.args.print:
-            blob = BlobObject.read(self.args.sha)
+        if self._args.print:
+            blob = BlobObject.read(self._args.sha)
             print(blob, end="")

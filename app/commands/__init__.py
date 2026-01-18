@@ -1,4 +1,5 @@
 from ._cat_file import CatFileCommand
+from ._commit_tree import CommitTreeCommand
 from ._hash_object import HashObjectCommand
 from ._init import InitCommand
 from ._list_tree import ListTreeCommand
@@ -10,4 +11,5 @@ __all__ = [
     "HashObjectCommand",
     "ListTreeCommand",
     "WriteTreeCommand",
+    "CommitTreeCommand",
 ]

@@ -15,6 +15,6 @@ class HashObjectCommand(Command):
         parser.add_argument("file", type=Path)
 
     def execute(self):
-        blob = BlobObject.from_file(self.args.file)
-        sha = blob.write() if self.args.write else blob.sha
+        blob = BlobObject.from_file(self._args.file)
+        sha = blob.write() if self._args.write else blob.sha
         print(sha, end="")

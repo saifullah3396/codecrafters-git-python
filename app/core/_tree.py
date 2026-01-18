@@ -1,5 +1,4 @@
 import enum
-import hashlib
 import os
 from pathlib import Path
 
@@ -19,13 +18,15 @@ class TreeEntry:
     """Represents a single entry in a Git tree object."""
 
     def __init__(self, mode: str, name: str, sha: str):
-        self.mode = mode
-        self.name = name
-        self.sha = sha
+        self._mode = mode
+        self._name = name
+        self._sha = sha
 
     def serialize(self) -> bytes:
         """Serialize this tree entry."""
-        return f"{self.mode} {self.name}".encode() + b"\x00" + bytes.fromhex(self.sha)
+        return (
+            f"{self._mode} {self._name}".encode() + b"\x00" + bytes.fromhex(self._sha)
+        )
 
     @classmethod
     def from_bytes(cls, data: bytes) -> tuple["TreeEntry", bytes]:
@@ -42,7 +43,9 @@ class TreeEntry:
         return cls(mode, name, sha), remaining
 
     def __repr__(self) -> str:
-        return f"TreeEntry(mode={self.mode}, name={self.name}, sha={self.sha[:8]}...)"
+        return (
+            f"TreeEntry(mode={self._mode}, name={self._name}, sha={self._sha[:8]}...)"
+        )
 
 
 class TreeObject:
@@ -51,9 +54,8 @@ class TreeObject:
     def __init__(
         self, entries: list[TreeEntry] = None, storage: GitObjectStorage = None
     ):
-        self.entries = entries or []
-        self._sha: str | None = None
-        self.storage = storage or GitObjectStorage()
+        self._entries = entries or []
+        self._storage = storage or GitObjectStorage()
 
     @classmethod
     def from_dir(
@@ -69,22 +71,20 @@ class TreeObject:
 
             if item.is_file():
                 # Create blob and get its SHA
-                blob = BlobObject.from_file(item, storage)
-                blob.write()
+                blob_sha = BlobObject.from_file(item, storage).write()
                 tree.add_entry(
                     TreeEntry(
                         FileModes.EXECUTABLE_FILE.value
                         if os.access(item, os.X_OK)
                         else FileModes.REGULAR_FILE.value,
                         item.name,
-                        blob.sha,
+                        blob_sha,
                     )
                 )
             elif item.is_dir():
                 # Recursively create tree for subdirectory
-                subtree = cls.from_dir(item, storage)
-                subtree.write()
-                tree.add_entry(TreeEntry(FileModes.DIR.value, item.name, subtree.sha))
+                subtree_sha = cls.from_dir(item, storage).write()
+                tree.add_entry(TreeEntry(FileModes.DIR.value, item.name, subtree_sha))
 
         return tree
 
@@ -106,17 +106,16 @@ class TreeObject:
             entries.append(entry)
 
         tree = cls(entries, storage)
-        tree._sha = sha  # Cache the SHA we already know
         return tree
 
     def add_entry(self, entry: TreeEntry):
         """Add an entry to this tree."""
-        self.entries.append(entry)
+        self._entries.append(entry)
 
     def serialize(self) -> bytes:
         """Serialize the tree object with header."""
         # Sort entries by name (Git requirement)
-        sorted_entries = sorted(self.entries, key=lambda e: e.name)
+        sorted_entries = sorted(self._entries, key=lambda e: e._name)
 
         content = b"".join(entry.serialize() for entry in sorted_entries)
         header = f"tree {len(content)}".encode() + b"\x00"
@@ -124,26 +123,19 @@ class TreeObject:
 
     def list(self, name_only: bool = False) -> list[TreeEntry]:
         """List all entries in this tree."""
-        for entry in self.entries:
-            mode = entry.mode.encode()
-            name = entry.name.encode()
-            sha = bytes.fromhex(entry.sha)
+        for entry in self._entries:
+            mode = entry._mode.encode()
+            name = entry._name.encode()
+            sha = bytes.fromhex(entry._sha)
             if name_only:
                 print(name.decode())
             else:
                 print(f"{mode.decode()} {name.decode()} {sha.hex()}")
 
-    @property
-    def sha(self) -> str:
-        """Get the SHA-1 hash of this tree (cached)."""
-        if self._sha is None:
-            self._sha = hashlib.sha1(self.serialize()).hexdigest()
-        return self._sha
-
     def write(self) -> str:
         """Write the tree to storage and return its SHA."""
-        return self.storage.write_raw(self.sha, self.serialize())
+        return self._storage.write_raw(self.serialize())
 
     def __repr__(self) -> str:
         """Return a readable representation."""
-        return f"TreeObject(sha={self.sha[:8]}..., entries={len(self.entries)})"
+        return f"TreeObject(entries={len(self._entries)})"
