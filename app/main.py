@@ -1,21 +1,12 @@
+import logging
 import sys
-import os
-
+from .parser import GitArgumentParser
 
 def main():
-    # You can use print statements as follows for debugging, they'll be visible when running tests.
-    print("Logs from your program will appear here!", file=sys.stderr)
-
-    command = sys.argv[1]
-    if command == "init":
-        os.mkdir(".git")
-        os.mkdir(".git/objects")
-        os.mkdir(".git/refs")
-        with open(".git/HEAD", "w") as f:
-            f.write("ref: refs/heads/main\n")
-        print("Initialized git directory")
-    else:
-        raise RuntimeError(f"Unknown command #{command}")
+    logging.info("Logs from your program will appear here!", file=sys.stderr)
+    
+    git_parser = GitArgumentParser()
+    git_parser.parse_and_execute(sys.argv)
 
 
 if __name__ == "__main__":
